@@ -1,89 +1,125 @@
 // Third-party
-import dayGridPlugin from '@fullcalendar/daygrid';
-import interactionPlugin from '@fullcalendar/interaction';
-import FullCalendar from '@fullcalendar/react';
-import timeGridPlugin from '@fullcalendar/timegrid';
 import { Alert, Button } from 'antd';
-import { useEffect, useRef, useState } from 'react';
-import { createSearchParams, useNavigate } from 'react-router-dom';
+import dayjs from 'dayjs';
+import { useEffect, useMemo, useState } from 'react';
+import { useSelector } from 'react-redux';
 
 // Internal
-import dayjs from 'dayjs';
-import { useSelector } from 'react-redux';
-import { PATH_DASHBOARD } from '../../routes/paths';
 import './calendar.css';
 import CalendarSkeleton from './components/CalendarSkeleton';
+import DayView from './components/DayView';
+import TimetableFilters from './components/TimetableFilters';
+import TimetableToolbar from './components/TimetableToolbar';
 import { UploadTimetableModal } from './components/UploadTimetableModal';
+import WeekView from './components/WeekView';
+import YearView from './components/YearView';
+import { useAccordionState } from './hooks/useAccordionState';
+import { useGetAllAttendance } from './hooks/useAllAttendance';
 import { useGetTimetable } from './hooks/useGetTimetable';
+import {
+  buildFilterOptions,
+  expandOccurrences,
+  formatRangeLabel,
+  getViewRange,
+  toDateKey,
+} from './utils/occurrences';
+
+const SHIFT_UNIT = { day: 'day', week: 'week', year: 'year' };
 
 const Calendar = () => {
-  const navigate = useNavigate();
   const { userInfo } = useSelector((state) => state.auth);
-  const calendarRef = useRef();
-  const timeTableAPI = useGetTimetable(userInfo);
+  const { timetables, isLoading, error, fetchAllTimeTables } =
+    useGetTimetable(userInfo);
+  const { attendanceMap, handleFetchAttendance } = useGetAllAttendance();
 
-  const {
-    error,
-    events,
-    isLoading,
-    handleDateSet,
-    attendanceMap,
-    fetchAllTimeTables,
-  } = timeTableAPI;
-
+  const [view, setView] = useState('week');
+  const [anchorDate, setAnchorDate] = useState(() => dayjs().startOf('day'));
+  const [groupId, setGroupId] = useState(null);
+  const [subjectId, setSubjectId] = useState(null);
   const [isUploadTimetableModalVisible, setIsUploadTimetableModalVisible] =
     useState(false);
 
-  const handleEventClick = (eventInfo) => {
-    const event = eventInfo.event;
+  const range = useMemo(
+    () => getViewRange(view, anchorDate),
+    [view, anchorDate]
+  );
+  const rangeStartKey = toDateKey(range.start);
+  const rangeEndKey = toDateKey(range.end);
 
-    const [group, subject, teacher] = event.title.split('\n');
+  const accordion = useAccordionState(
+    `${view}|${rangeStartKey}|${rangeEndKey}`
+  );
 
-    const params = createSearchParams({
-      group: group.split(':')[1].trim(),
-      groupId: event.groupId,
-      subject: subject.split(':')[1].trim(),
-      subjectId: event.extendedProps.subjectId,
-      teacher: teacher.split(':')[1].trim(),
-      startTime: event._instance.range.start.toISOString(),
-      endTime: event._instance.range.end.toISOString(),
-      course: event.extendedProps.course,
-    });
+  useEffect(() => {
+    handleFetchAttendance({ startDate: rangeStartKey, endDate: rangeEndKey });
+  }, [rangeStartKey, rangeEndKey]);
+  console.log({ timetables, range });
+  const allOccurrences = useMemo(
+    () => expandOccurrences(timetables, range.start, range.end),
+    [timetables, range]
+  );
+  console.log('allOccurrences', allOccurrences);
+  const occurrences = useMemo(
+    () =>
+      allOccurrences.filter(
+        (o) =>
+          (!groupId || o.groupId === groupId) &&
+          (!subjectId || o.subjectId === subjectId)
+      ),
+    [allOccurrences, groupId, subjectId]
+  );
 
-    window.open(
-      `#${PATH_DASHBOARD.markattendance}?${params.toString()}`,
-      '_blank'
-    );
-  };
+  const { groupOptions, subjectOptions } = useMemo(
+    () => buildFilterOptions(timetables),
+    [timetables]
+  );
 
   const handleShowUploadTimetableModal = () =>
     setIsUploadTimetableModalVisible(!isUploadTimetableModalVisible);
 
-  useEffect(() => {
-    calendarRef.current?.getApi()?.render();
-  }, [attendanceMap]);
+  const handleShift = (direction) =>
+    setAnchorDate((date) => date.add(direction, SHIFT_UNIT[view]));
+
+  const handleSelectDate = (day) => {
+    setAnchorDate(day);
+    setView('day');
+  };
+
+  const renderBody = () => {
+    if (view === 'year') {
+      return (
+        <YearView
+          year={range.start.year()}
+          occurrences={occurrences}
+          attendanceMap={attendanceMap}
+          onSelectDate={handleSelectDate}
+        />
+      );
+    }
+
+    if (view === 'day') {
+      return (
+        <DayView
+          day={range.start}
+          occurrences={occurrences}
+          attendanceMap={attendanceMap}
+          accordion={accordion}
+        />
+      );
+    }
+
+    return (
+      <WeekView
+        weekStart={range.start}
+        occurrences={occurrences}
+        attendanceMap={attendanceMap}
+        accordion={accordion}
+      />
+    );
+  };
 
   return (
-    <div className="content container-fluid">
-      <div className="page-header">
-        <div className="row align-items-center">
-          <div className="col-sm-12">
-            <div className="page-sub-header">
-              <h3 className="page-title">Calendar</h3>
-              <div className="breadcrumb">
-                {userInfo.role === 'admin' && (
-                  <Button
-                    type="primary"
-                    size="large"
-                    onClick={handleShowUploadTimetableModal}>
-                    Upload Timetable
-                  </Button>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div className="content container-fluid data-page calendar-page">
       {isUploadTimetableModalVisible && (
         <UploadTimetableModal
           showModalMethod={handleShowUploadTimetableModal}
@@ -92,68 +128,60 @@ const Calendar = () => {
         />
       )}
 
-      <div>
-        {isLoading ? (
-          <CalendarSkeleton />
-        ) : error ? (
-          <Alert
-            message="Error"
-            description={error?.data?.message}
-            type="error"
-            showIcon
+      {isLoading ? (
+        <CalendarSkeleton />
+      ) : (
+        <div className="data-table-card">
+          <div className="data-table-header">
+            <div>
+              <h3 className="data-table-title">Class Timetable</h3>
+              <p className="data-table-subtitle">
+                Weekly overview of scheduled classes and attendance status
+              </p>
+            </div>
+
+            {userInfo.role === 'admin' && (
+              <Button
+                type="primary"
+                size="medium"
+                onClick={handleShowUploadTimetableModal}>
+                Upload Timetable
+              </Button>
+            )}
+          </div>
+
+          <TimetableToolbar
+            view={view}
+            onViewChange={setView}
+            rangeLabel={formatRangeLabel(view, range)}
+            onToday={() => setAnchorDate(dayjs().startOf('day'))}
+            onPrev={() => handleShift(-1)}
+            onNext={() => handleShift(1)}
           />
-        ) : (
-          <FullCalendar
-            ref={calendarRef}
-            editable
-            selectable
-            events={events}
-            eventClick={handleEventClick}
-            headerToolbar={{
-              left: 'today prev next title',
-              center: '',
-              right: 'dayGridMonth timeGridWeek timeGridDay',
-            }}
-            eventDisplay="block"
-            titleFormat={{ year: 'numeric', month: 'long' }}
-            allDaySlot={false}
-            initialView="dayGridMonth"
-            viewHeight={'100vh'}
-            eventTimeFormat={{
-              hour: '2-digit',
-              minute: '2-digit',
-              hour12: false,
-            }}
-            slotLabelFormat={{
-              hour: '2-digit',
-              minute: '2-digit',
-              hour12: false, // Set to false for 24-hour format
-            }}
-            slotMinTime="09:30:00"
-            slotMaxTime="22:00:00"
-            slotDuration="01:00:00"
-            weekends={true}
-            dayHeaderFormat={{
-              weekday: 'short',
-              day: 'numeric',
-              omitCommas: true,
-            }}
-            plugins={[timeGridPlugin, dayGridPlugin, interactionPlugin]}
-            views={['dayGridMonth', 'timeGridWeek', 'timeGridDay']}
-            datesSet={handleDateSet}
-            eventClassNames={(info) => {
-              const key = `${info.event.groupId}_${info.event.extendedProps.subjectId}_${dayjs(info.event.start).format('YYYY-MM-DD')}`;
-              const isAttendanceMarked = attendanceMap?.has(key);
-              const isPast = dayjs(info.event.start).isBefore(dayjs(), 'day');
-              return isAttendanceMarked
-                ? 'event-attended'
-                : isPast
-                  ? 'event-missed'
-                  : 'event-upcoming';
-            }}
+
+          <TimetableFilters
+            groupOptions={groupOptions}
+            subjectOptions={subjectOptions}
+            groupId={groupId}
+            subjectId={subjectId}
+            onGroupChange={setGroupId}
+            onSubjectChange={setSubjectId}
           />
-        )}
-      </div>
+
+          <div className="data-table-wrapper">
+            {error ? (
+              <Alert
+                message="Error"
+                description={error?.data?.message}
+                type="error"
+                showIcon
+              />
+            ) : (
+              <div className="tt-body">{renderBody()}</div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

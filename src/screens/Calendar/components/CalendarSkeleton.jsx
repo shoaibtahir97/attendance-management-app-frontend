@@ -1,19 +1,14 @@
-import { Grid } from '@mui/material';
 import { Skeleton } from 'antd';
-import React from 'react';
 
-const CalendarSkeleton = () => {
-  return (
-    <Grid container spacing={2}>
-      <Grid
-        item
-        xs={12}
-        sx={{ display: 'flex', justifyContent: 'space-between' }}>
-        <Skeleton variant="text" width={180} height={60} />
-        <Skeleton variant="text" width={180} height={60} />
-      </Grid>
-    </Grid>
-  );
-};
+const CalendarSkeleton = () => (
+  <div className="data-table-card">
+    <div className="data-table-wrapper">
+      <Skeleton active title paragraph={{ rows: 1 }} />
+      <div style={{ marginTop: 24 }}>
+        <Skeleton active title={false} paragraph={{ rows: 8 }} />
+      </div>
+    </div>
+  </div>
+);
 
 export default CalendarSkeleton;

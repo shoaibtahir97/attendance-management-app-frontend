@@ -1,23 +1,383 @@
-.fc .fc-timegrid-slot {
-  height: 4em;
+@import '../shared/TableUI.css';
+
+/* Class Timetable
+   Card, header, title, filter bar and table wrapper come from the shared
+   table styles (src/screens/shared/TableUI.css). */
+
+.calendar-page .data-table-header {
+  flex-wrap: wrap;
+  gap: 16px;
 }
 
-.fc-toolbar h2 {
-  display: inline;
-  text-transform: capitalize;
+/* View switcher: blue active state, same colour as the primary buttons */
+
+.tt-view-switcher.ant-segmented {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  background: #f3f4f6;
+  border-radius: 8px;
+  line-height: 1;
 }
 
-.fc-event.event-attended {
-  background-color: #16a34a;
-  border-color: #16a34a;
+.tt-view-switcher .ant-segmented-item-label {
+  min-width: 64px;
+  font-size: 14px;
+  font-weight: 500;
 }
 
-.fc-event.event-missed {
-  background-color: #ef4444;
-  border-color: #ef4444;
+.tt-view-switcher .ant-segmented-thumb,
+.tt-view-switcher .ant-segmented-item-selected {
+  background: #1677ff;
+  box-shadow: none;
+  color: #ffffff;
 }
 
-.fc-event.event-upcoming {
-  background-color: #f59e0b;
-  border-color: #f59e0b;
+.tt-view-switcher .ant-segmented-group {
+  align-self: stretch;
+  margin: -5px 0;
+  align-items: stretch;
+}
+
+.tt-view-switcher .ant-segmented-thumb {
+  top: 0;
+  bottom: 0;
+  height: auto;
+  padding: 0;
+}
+
+.tt-view-switcher .ant-segmented-item {
+  display: flex;
+  align-items: stretch;
+}
+
+.tt-view-switcher .ant-segmented-item-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.tt-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.tt-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-left: auto;
+  font-size: 12px;
+  color: #4b5563;
+}
+
+.tt-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tt-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tt-range {
+  margin-left: 8px;
+  font-weight: 600;
+  color: #1f2937;
+  white-space: nowrap;
+}
+
+/* Filter bar: start-aligned. The shared .subframe-search defaults to flex-end. */
+
+.tt-filter-bar .subframe-search {
+  justify-content: flex-start;
+}
+
+.tt-filter-icon {
+  font-size: 18px;
+  color: #6b7280;
+}
+
+.tt-body {
+  border: 1px solid #eef0f3;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* Status tones
+   Each status sets four variables. Dots, chips and badges read them, so a
+   status colour is defined once, here. Apply tt-status--<status> to the
+   element itself. */
+
+.tt-status--marked {
+  --tt-tone: #067647;
+  --tt-tint: #ecfdf3;
+  --tt-line: #abefc6;
+  --tt-dot: #16a34a;
+}
+
+.tt-status--pending {
+  --tt-tone: #b54708;
+  --tt-tint: #fffaeb;
+  --tt-line: #fedf89;
+  --tt-dot: #f59e0b;
+}
+
+.tt-status--overdue {
+  --tt-tone: #b42318;
+  --tt-tint: #fef3f2;
+  --tt-line: #fecdca;
+  --tt-dot: #ef4444;
+}
+
+.tt-status--unknown {
+  --tt-tone: #4b5563;
+  --tt-tint: #f3f4f6;
+  --tt-line: #e5e7eb;
+  --tt-dot: #9ca3af;
+}
+
+.tt-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--tt-dot);
+}
+
+.tt-chip,
+.tt-badge {
+  color: var(--tt-tone);
+  background: var(--tt-tint);
+  border-color: var(--tt-line);
+}
+
+/* Pills and badges */
+
+.tt-pill,
+.tt-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+.tt-pill {
+  background: #eef0f3;
+  color: #4b5563;
+}
+
+.tt-pill--today {
+  background: #1677ff;
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Day / slot accordion */
+
+.tt-day {
+  border-bottom: 1px solid #eef0f3;
+}
+
+.tt-day:last-child {
+  border-bottom: 0;
+}
+
+.tt-day-header,
+.tt-slot-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tt-day-header {
+  padding: 12px 16px;
+  background: #f9fafb;
+  border-left: 3px solid transparent;
+  font-size: 14px;
+  color: #1f2937;
+}
+
+.tt-day-header:hover:not(:disabled) {
+  background: #f3f4f6;
+}
+
+.tt-day-header:disabled {
+  color: #9ca3af;
+  cursor: default;
+}
+
+.tt-day--today .tt-day-header {
+  background: #e6f4ff;
+  border-left-color: #1677ff;
+  color: #0958d9;
+}
+
+.tt-day-name {
+  font-weight: 600;
+}
+
+/* Day header: chevron sits before the date; class count and badges are pushed right */
+.tt-day-header .tt-chevron {
+  margin-left: 0;
+}
+
+.tt-day-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.tt-chevron {
+  margin-left: auto;
+  font-size: 18px;
+  color: #6b7280;
+}
+
+.tt-slot {
+  border-top: 1px solid #f3f4f6;
+}
+
+.tt-slot-header {
+  padding: 10px 16px;
+  background: #fff;
+  font-size: 13px;
+}
+
+.tt-slot-header:hover {
+  background: #fafafa;
+}
+
+.tt-slot-time {
+  min-width: 130px;
+  color: #1677ff;
+}
+
+.tt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 16px 14px;
+}
+
+.tt-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border: 1px solid;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.tt-chip:hover {
+  filter: brightness(0.97);
+}
+
+.tt-empty {
+  padding: 16px;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.tt-day-header:focus-visible,
+.tt-slot-header:focus-visible,
+.tt-chip:focus-visible,
+.tt-day-cell:focus-visible {
+  outline: 2px solid #1677ff;
+  outline-offset: 2px;
+}
+
+/* Year overview */
+
+.tt-year {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  padding: 16px;
+}
+
+.tt-month {
+  border: 1px solid #eef0f3;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.tt-month-title {
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.tt-month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  text-align: center;
+}
+
+.tt-weekday {
+  padding-bottom: 4px;
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+.tt-day-cell {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #374151;
+  cursor: pointer;
+}
+
+.tt-day-cell:hover {
+  background: #f3f4f6;
+}
+
+.tt-day-cell--today {
+  font-weight: 600;
+  color: #0958d9;
+  box-shadow: inset 0 0 0 1px #1677ff;
+}
+
+.tt-day-dot {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+@media (max-width: 768px) {
+  .tt-nav {
+    flex-wrap: wrap;
+  }
 }
