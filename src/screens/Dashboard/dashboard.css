@@ -1,0 +1,514 @@
+/* =========================================================
+   DASHBOARD HEADER
+   Title, date/range line and range selector. Colours and
+   control sizes follow the shared table theme (TableUI.css).
+========================================================= */
+
+.dashboard-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 24px 8px;
+}
+
+.dashboard-title {
+  margin: 0;
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.dashboard-subtitle {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: #6b7280;
+}
+
+.dashboard-header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+}
+
+.dashboard-updated {
+  font-size: 14px;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+/* Range selector: 42px tall, 8px radius, light border (matches .data-header-action) */
+
+.dashboard-range-select.ant-select {
+  min-width: 160px;
+}
+
+.dashboard-range-select .ant-select-selector {
+  height: 42px !important;
+  padding: 0 12px !important;
+  display: flex;
+  align-items: center;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+
+.dashboard-range-select .ant-select-selection-item {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 40px;
+  color: #111827;
+}
+
+.dashboard-range-select .ant-select-arrow {
+  color: #6b7280;
+  font-size: 12px;
+}
+
+/* =========================================================
+   DASHBOARD BODY
+   Grid, cards, tables, chips. Colours follow the shared theme.
+========================================================= */
+
+.dashboard-body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 16px 24px 24px;
+  transition: opacity 0.15s ease;
+}
+
+.dashboard-body.is-fetching {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.dashboard-error {
+  padding: 16px 24px 0;
+}
+
+/* Tone helpers (text colour) */
+.tone-info {
+  color: #1e40af;
+}
+.tone-warning {
+  color: #b45309;
+}
+.tone-danger {
+  color: #b91c1c;
+}
+.tone-muted {
+  color: #6b7280;
+}
+
+/* Warning banner */
+.dash-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 20px;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-radius: 12px;
+  color: #92400e;
+}
+
+.dash-alert-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.dash-alert-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #78350f;
+}
+
+.dash-alert-text {
+  margin-top: 2px;
+  font-size: 14px;
+}
+
+/* Grids */
+.dash-grid-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.dash-grid-split {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 991px) {
+  .dash-grid-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Card */
+.dash-card {
+  min-width: 0;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.dash-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 24px 16px;
+}
+
+.dash-card-title {
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.dash-card-subtitle {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.dash-link,
+.dash-footer-link {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e40af;
+}
+
+.dash-footer-link {
+  display: block;
+  width: 100%;
+  padding: 14px 24px;
+  border: 0;
+  border-top: 1px solid #f3f4f6;
+  background: transparent;
+  text-align: center;
+}
+
+.dash-footer-link:hover,
+.dash-link:hover {
+  color: #1d4ed8;
+}
+
+.dash-empty {
+  padding: 32px 24px;
+  text-align: center;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.dash-badge {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Stat cards */
+.dash-stat {
+  padding: 20px 24px;
+}
+
+.dash-stat-label {
+  font-size: 14px;
+  color: #4b5563;
+}
+
+.dash-stat-value {
+  margin: 4px 0;
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.dash-stat-note {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.dash-stat-note.tone-warning {
+  color: #b45309;
+}
+
+/* Chart */
+.dash-chart {
+  padding: 0 16px 16px;
+}
+
+.trend-tooltip {
+  min-width: 140px;
+  padding: 10px 12px;
+  font-size: 12px;
+  color: #374151;
+}
+
+.trend-tooltip-title {
+  margin-bottom: 4px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.trend-tooltip-pct {
+  margin-bottom: 4px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.trend-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.trend-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.trend-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+/* Student status */
+.status-bar {
+  display: flex;
+  height: 10px;
+  margin: 0 24px 12px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #f3f4f6;
+}
+
+.status-list {
+  margin: 0;
+  padding: 0 0 8px;
+  list-style: none;
+}
+
+.status-row {
+  display: grid;
+  grid-template-columns: 10px 1fr auto 64px;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 24px;
+  font-size: 14px;
+  border-top: 1px solid #f3f4f6;
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.status-label {
+  color: #111827;
+}
+
+.status-count {
+  font-weight: 600;
+  color: #111827;
+  text-align: right;
+}
+
+.status-pct {
+  color: #6b7280;
+  text-align: right;
+}
+
+/* Tables */
+.dash-table-wrap {
+  overflow-x: auto;
+}
+
+.dash-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.dash-table th {
+  padding: 10px 12px;
+  background: #f9fafb;
+  border-top: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 12px;
+  font-weight: 600;
+  color: #4b5563;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.dash-table td {
+  padding: 12px;
+  border-bottom: 1px solid #f3f4f6;
+  color: #374151;
+  vertical-align: middle;
+}
+
+.dash-table th:first-child,
+.dash-table td:first-child {
+  padding-left: 24px;
+}
+
+.dash-table th:last-child,
+.dash-table td:last-child {
+  padding-right: 24px;
+}
+
+.dash-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.dash-num {
+  text-align: right !important;
+}
+
+.dash-cell-strong {
+  font-weight: 600;
+  color: #111827;
+}
+
+.dash-cell-note {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.dash-cell-note.tone-info {
+  color: #1e40af;
+  font-weight: 600;
+}
+
+.dash-cell-note.tone-warning {
+  color: #b45309;
+  font-weight: 600;
+}
+
+/* Chips */
+.dash-chip {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.dash-inline-chip {
+  margin-left: 8px;
+}
+
+.chip-plain {
+  padding-left: 0;
+  color: #6b7280;
+}
+
+.chip-muted {
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.chip-danger {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.chip-success {
+  background: #d1fae5;
+  color: #047857;
+}
+
+.chip-warning {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+/* Below-threshold list */
+.low-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.low-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 24px;
+  border-top: 1px solid #f3f4f6;
+}
+
+.low-score {
+  text-align: right;
+}
+
+.low-pct {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Running courses */
+.course-students {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 220px;
+}
+
+.course-bar {
+  flex: 1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #e5e7eb;
+}
+
+.course-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #1e40af;
+}
+
+.course-count {
+  min-width: 44px;
+  font-weight: 700;
+  color: #111827;
+  text-align: right;
+}
+
+/* Skeleton */
+.dash-skeleton-card {
+  padding: 20px 24px;
+}
