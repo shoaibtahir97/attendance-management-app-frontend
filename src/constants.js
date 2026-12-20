@@ -1,26 +1,31 @@
 const BASE_URL = 'https://attendance-management-app-backend-3kdw.onrender.com';
-const ADMISSIONS_URL = '/api/v1/admissions';
-const ATTENDANCE_URL = '/api/v1/attendance';
 // const BASE_URL = 'http://localhost:5000';
-const COURSES_URL = '/api/v1/courses';
-const GROUPS_URL = '/api/v1/groups';
-const MAIL_URL = '/api/v1/mail';
+
+const API_BASE = '/api/v1';
+
+const ADMISSIONS_URL = `${API_BASE}/admissions`;
+const ATTENDANCE_URL = `${API_BASE}/attendance`;
+const COURSES_URL = `${API_BASE}/courses`;
+const DASHBOARD_URL = `${API_BASE}/dashboard`;
+const GROUPS_URL = `${API_BASE}/groups`;
+const MAIL_URL = `${API_BASE}/mail`;
 const MAIL_URL_v2 = '/api/v2/mail';
-const NOTICES_URL = '/api/v1/notice';
-const REPORTS_URL = '/api/v1/reports';
-const STUDENTS_URL = '/api/v1/students';
-const SUBJECTS_URL = '/api/v1/subjects';
-const TIMETABLE_URL = '/api/v1/timetable';
-const USERS_URL = '/api/v1/users';
-const WARNING_LETTER_URL = '/api/v1/warningletter';
-const NOTES_URL = '/api/v1/notes';
-const TEMPLATES_URL = '/api/v1/templates';
+const NOTICES_URL = `${API_BASE}/notice`;
+const REPORTS_URL = `${API_BASE}/reports`;
+const STUDENTS_URL = `${API_BASE}/students`;
+const SUBJECTS_URL = `${API_BASE}/subjects`;
+const TIMETABLE_URL = `${API_BASE}/timetable`;
+const USERS_URL = `${API_BASE}/users`;
+const WARNING_LETTER_URL = `${API_BASE}/warningletter`;
+const NOTES_URL = `${API_BASE}/notes`;
+const TEMPLATES_URL = `${API_BASE}/templates`;
 
 export {
   ADMISSIONS_URL,
   ATTENDANCE_URL,
   BASE_URL,
   COURSES_URL,
+  DASHBOARD_URL,
   GROUPS_URL,
   MAIL_URL,
   MAIL_URL_v2,
